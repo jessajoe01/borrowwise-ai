@@ -1,1 +1,57 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/dm-sans";
+
+@theme {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand: petrol */
+  --color-petrol-50: #eaf3f5;
+  --color-petrol-100: #d2e5ea;
+  --color-petrol-600: #1b6275;
+  --color-petrol-700: #0f4c5c;
+  --color-petrol-800: #0b3b48;
+  --color-petrol-900: #082a34;
+
+  /* Highlight: marigold (use sparingly) */
+  --color-marigold-400: #f2b134;
+
+  /* Surfaces and text */
+  --color-paper: #f3f5f5;
+  --color-surface: #ffffff;
+  --color-ink: #14232b;
+  --color-muted: #5b6b73;
+  --color-line: #dce3e5;
+
+  /* Status: healthy / watch / risk (soft = background, ink = text) */
+  --color-good: #2f9e6e;
+  --color-good-soft: #e3f4ec;
+  --color-good-ink: #1e6b4a;
+  --color-watch: #d9731f;
+  --color-watch-soft: #fbebdd;
+  --color-watch-ink: #9a4e0c;
+  --color-risk: #c93c4a;
+  --color-risk-soft: #fbe5e8;
+  --color-risk-ink: #962633;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-petrol-600);
+    outline-offset: 2px;
+  }
+}

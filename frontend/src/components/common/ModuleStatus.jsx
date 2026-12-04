@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../../services/api'
+import StatusChip from './StatusChip'
 
 export default function ModuleStatus({ module }) {
   const [state, setState] = useState({ loading: true, data: null, error: null })
@@ -13,20 +14,20 @@ export default function ModuleStatus({ module }) {
   }, [module])
 
   if (state.loading) {
-    return <p className="mt-4 text-stone-500">Connecting to backend...</p>
+    return <p className="text-muted">Connecting to the backend...</p>
   }
 
   if (state.error) {
     return (
-      <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-red-700">
-        Could not reach the backend: {state.error}
-      </p>
+      <StatusChip tone="risk">
+        Can't reach the backend. Check that the API server is running.
+      </StatusChip>
     )
   }
 
   return (
-    <p className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-emerald-800">
-      Backend module "{state.data.module}" is {state.data.status}.
-    </p>
+    <StatusChip tone="good">
+      Backend module "{state.data.module}" is {state.data.status}
+    </StatusChip>
   )
 }

@@ -1,10 +1,20 @@
+import Button from '../../../components/common/Button'
 import ModuleStatus from '../../../components/common/ModuleStatus'
+import PageHeader from '../../../components/common/PageHeader'
+import Panel from '../../../components/common/Panel'
 
 export default function AssessmentsPage() {
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-semibold">AI Assessment</h1>
-      <ModuleStatus module="assessments" />
-    </div>
+    <>
+      <PageHeader
+        title="AI assessment"
+        description="Run a full check on a loan before you decide."
+        action={<Button>Run assessment</Button>}
+      />
+
+      <Panel title="Backend connection">
+        <ModuleStatus module="assessments" />
+      </Panel>
+    </>
   )
 }
