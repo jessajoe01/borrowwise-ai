@@ -55,6 +55,25 @@ from all three members.
 }
 ```
 
+### AffordabilityImpact (Member 2)
+
+Numbers only. It never says "approved" or "risky".
+
+```json
+{
+  "monthly_surplus_before": 15000,
+  "monthly_surplus_after": 11469.49,
+  "emi_to_income_percent": 8.83,
+  "debt_to_income_before_percent": 7.5,
+  "debt_to_income_after_percent": 16.33,
+  "emergency_fund_months": 2.0,
+  "missing_information": []
+}
+```
+
+Values that cannot be calculated are `null`, with the reason listed in
+`missing_information`.
+
 ### RepaymentSummary (Member 2)
 
 ```json
@@ -87,6 +106,7 @@ Nobody re-implements another module's logic (especially EMI maths).
 | Member 2 | `calculate_loan(principal, annual_interest_rate, tenure_months, processing_fee=0.0)` | `modules/loans/finance_engine.py` | `LoanCalculation` |
 | Member 2 | `compare_scenarios(scenarios)` | `modules/loans/finance_engine.py` | list of `LoanCalculation` |
 | Member 2 | `get_repayment_summary(db, user_id)` | `modules/loans/service.py` | `RepaymentSummary` |
+| Member 2 | `calculate_affordability(profile, monthly_emi)` | `modules/loans/affordability.py` | `AffordabilityImpact` |
 
 Until the real functions exist, build against mock data that uses these shapes.
 
