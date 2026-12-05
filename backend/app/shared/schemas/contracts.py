@@ -2,10 +2,11 @@
 Shared data contracts (schema version 1.0).
 
 These shapes cross module boundaries, so they live here and nowhere else:
-  - ProfileSnapshot   -> produced by Member 1 (profile module)
-  - LoanCalculation   -> produced by Member 2 (loans / finance engine)
-  - RepaymentSummary  -> produced by Member 2 (loans module)
-Member 3 (assessments) consumes all three.
+  - ProfileSnapshot    -> produced by Member 1 (profile module)
+  - LoanCalculation    -> produced by Member 2 (loans / finance engine)
+  - RepaymentSummary   -> produced by Member 2 (loans module)
+  - AffordabilityImpact-> produced by Member 2 (loans module)
+Member 3 (assessments) consumes all of them.
 
 Money: INR, plain numbers rounded to 2 decimals.
 Rates: percentages (12 means 12% a year).
@@ -38,6 +39,23 @@ class LoanCalculation(BaseModel):
     monthly_emi: float
     total_repayment: float
     total_interest: float
+
+
+class AffordabilityImpact(BaseModel):
+    """
+    How a proposed EMI changes a user's monthly position.
+    Numbers only. It never says "approved" or "risky".
+    """
+
+    monthly_surplus_before: float
+    monthly_surplus_after: float
+    # Percentages are None when they cannot be calculated (e.g. income is zero)
+    emi_to_income_percent: float | None = None
+    debt_to_income_before_percent: float | None = None
+    debt_to_income_after_percent: float | None = None
+    emergency_fund_months: float | None = None
+    # Plain-language list of what could not be calculated, and why
+    missing_information: list[str] = Field(default_factory=list)
 
 
 class RepaymentSummary(BaseModel):
