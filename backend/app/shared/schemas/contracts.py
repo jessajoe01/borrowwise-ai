@@ -74,7 +74,10 @@ class RepaymentSummary(BaseModel):
     # None when there are no judged installments to measure
     on_time_percentage: float | None = None
     total_overdue_amount: float = 0
-    # Active and defaulted loans only; loans with an unknown balance are
-    # excluded from the total and counted in loans_with_unknown_balance.
+    # Active and defaulted loans only. Includes balances the user entered AND
+    # balances estimated from paid installments (see loans_with_estimated_balance).
+    # Loans whose balance is unknown are excluded and counted separately.
     total_outstanding_balance: float = 0
     loans_with_unknown_balance: int = 0
+    # How many loans in the total above are estimates rather than entered values
+    loans_with_estimated_balance: int = 0

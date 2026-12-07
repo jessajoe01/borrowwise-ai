@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.modules.loans.finance_engine import MAX_ANNUAL_RATE, MAX_TENURE_MONTHS
 
 LoanStatus = Literal["active", "closed", "defaulted"]
+BalanceSource = Literal["entered", "estimated", "closed", "unknown"]
 
 
 class LoanIn(BaseModel):
@@ -50,8 +51,16 @@ class LoanOut(BaseModel):
     emi_amount: float
     start_date: date
     end_date: date | None
+    # Only what the user entered (None if they did not)
     outstanding_balance: float | None
     status: LoanStatus
     emi_is_calculated: bool
     end_date_is_calculated: bool
     created_at: datetime
+
+    # What to SHOW as "still owed", and where it came from
+    effective_outstanding_balance: float | None
+    balance_source: BalanceSource
+    # Installments with money paid, and the total paid, behind an estimate
+    recorded_payments_count: int
+    recorded_payments_total: float

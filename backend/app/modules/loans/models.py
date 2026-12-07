@@ -4,6 +4,7 @@ from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
+from app.modules.loans.balance import estimate_outstanding_balance
 
 LOAN_STATUSES = ("active", "closed", "defaulted")
 
@@ -32,7 +33,8 @@ class Loan(Base):
     start_date: Mapped[date]
     end_date: Mapped[date | None]
 
-    # None means "unknown". Closed loans are always 0.
+    # Only what the user ENTERED. None means "not entered".
+    # The balance we show comes from effective_outstanding_balance below.
     outstanding_balance: Mapped[float | None] = mapped_column(default=None)
     status: Mapped[str] = mapped_column(String(20), default="active")
 
@@ -48,6 +50,58 @@ class Loan(Base):
     repayments: Mapped[list["Repayment"]] = relationship(
         back_populates="loan", cascade="all, delete-orphan"
     )
+
+    # ---------- Calculated on read, never stored ----------
+
+    @property
+    def recorded_payments_count(self) -> int:
+        """Installments where some money was paid (full, part or extra)."""
+        return sum(1 for repayment in self.repayments if repayment.amount_paid > 0)
+
+    @property
+    def recorded_payments_total(self) -> float:
+        """All money recorded as paid on this loan."""
+        return round(sum(repayment.amount_paid for repayment in self.repayments), 2)
+
+    def _payments_in_order(self) -> list[float]:
+        """
+        Amount paid for each installment that has happened, oldest first.
+        An installment counts if money was paid on it, or its due date has
+        passed (then it contributes 0 if unpaid). Upcoming unpaid ones are skipped.
+        """
+        today = date.today()
+        ordered = sorted(self.repayments, key=lambda r: r.installment_number)
+        return [
+            repayment.amount_paid
+            for repayment in ordered
+            if repayment.amount_paid > 0 or repayment.due_date < today
+        ]
+
+    @property
+    def balance_source(self) -> str:
+        """Where the 'still owed' figure comes from: closed, entered, estimated or unknown."""
+        if self.status == "closed":
+            return "closed"
+        if self.outstanding_balance is not None:
+            return "entered"
+        if self.recorded_payments_count > 0:
+            return "estimated"
+        return "unknown"
+
+    @property
+    def effective_outstanding_balance(self) -> float | None:
+        source = self.balance_source
+        if source == "closed":
+            return 0.0
+        if source == "entered":
+            return self.outstanding_balance
+        if source == "estimated":
+            return estimate_outstanding_balance(
+                self.principal,
+                self.annual_interest_rate,
+                self._payments_in_order(),
+            )
+        return None
 
 
 class Repayment(Base):

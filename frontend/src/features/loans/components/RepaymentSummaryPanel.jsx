@@ -11,6 +11,21 @@ function Stat({ label, value, hint }) {
   )
 }
 
+function owedHint(summary) {
+  const parts = []
+  if (summary.loans_with_estimated_balance > 0) {
+    parts.push(
+      `Includes ${plural(summary.loans_with_estimated_balance, 'loan')} estimated from paid installments`
+    )
+  }
+  if (summary.loans_with_unknown_balance > 0) {
+    parts.push(
+      `Not counting ${plural(summary.loans_with_unknown_balance, 'loan')} with no balance known`
+    )
+  }
+  return parts.length > 0 ? parts.join('. ') : 'Across active loans'
+}
+
 export default function RepaymentSummaryPanel({ summary }) {
   const hasHistory = summary.history_status === 'available'
   const judged = summary.on_time_installments + summary.delayed_installments
@@ -41,11 +56,7 @@ export default function RepaymentSummaryPanel({ summary }) {
         <Stat
           label="Still owed"
           value={formatINRAuto(summary.total_outstanding_balance)}
-          hint={
-            summary.loans_with_unknown_balance > 0
-              ? `Not counting ${plural(summary.loans_with_unknown_balance, 'loan')} with no balance entered`
-              : 'Across active loans'
-          }
+          hint={owedHint(summary)}
         />
 
         <Stat

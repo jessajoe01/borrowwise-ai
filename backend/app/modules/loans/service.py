@@ -126,10 +126,14 @@ def get_repayment_summary(
     judged = on_time + delayed
     on_time_percentage = round(on_time / judged * 100, 2) if judged else None
 
+    # Balances of loans still being paid: entered, or estimated from payments
     owing = [loan for loan in loans if loan.status in ("active", "defaulted")]
     known_balances = [
-        loan.outstanding_balance for loan in owing if loan.outstanding_balance is not None
+        loan.effective_outstanding_balance
+        for loan in owing
+        if loan.effective_outstanding_balance is not None
     ]
+    estimated_count = sum(1 for loan in owing if loan.balance_source == "estimated")
 
     return RepaymentSummary(
         history_status="available" if judged else "none_recorded",
@@ -144,4 +148,5 @@ def get_repayment_summary(
         total_overdue_amount=round(overdue_amount, 2),
         total_outstanding_balance=round(sum(known_balances), 2),
         loans_with_unknown_balance=len(owing) - len(known_balances),
+        loans_with_estimated_balance=estimated_count,
     )

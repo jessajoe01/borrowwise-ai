@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import StatusChip from '../../../components/common/StatusChip'
-import { formatDate, formatINRAuto } from '../../../utils/format'
+import { formatDate, formatINRAuto, plural } from '../../../utils/format'
 import { deleteLoan } from '../services/loansApi'
 import RepaymentSection from './RepaymentSection'
 import { LoanStatusPill } from './StatusPill'
@@ -19,11 +19,34 @@ function Fact({ label, value, hint }) {
   )
 }
 
+// What to show for "Still owed", depending on where the number came from
+function describeBalance(loan) {
+  const amount = formatINRAuto(loan.effective_outstanding_balance)
+  switch (loan.balance_source) {
+    case 'entered':
+      return { value: amount }
+    case 'closed':
+      return { value: amount, hint: 'Loan closed' }
+    case 'estimated':
+      return {
+        value: `About ${amount}`,
+        hint: `Estimated from ${formatINRAuto(loan.recorded_payments_total)} paid across ${plural(loan.recorded_payments_count, 'installment')}`,
+     }
+    default:
+      return {
+        value: 'Not known',
+        hint: 'Enter it, or record paid installments for an estimate',
+      }
+  }
+}
+
 export default function LoanRow({ loan, onEdit, onChanged }) {
   const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+
+  const balance = describeBalance(loan)
 
   async function handleDelete() {
     setBusy(true)
@@ -104,14 +127,7 @@ export default function LoanRow({ loan, onEdit, onChanged }) {
           value={`${formatDate(loan.start_date)} – ${formatDate(loan.end_date)}`}
           hint={loan.end_date_is_calculated ? 'End date estimated' : undefined}
         />
-        <Fact
-          label="Still owed"
-          value={
-            loan.outstanding_balance === null
-              ? 'Not entered'
-              : formatINRAuto(loan.outstanding_balance)
-          }
-        />
+        <Fact label="Still owed" value={balance.value} hint={balance.hint} />
       </dl>
 
       {open && (
