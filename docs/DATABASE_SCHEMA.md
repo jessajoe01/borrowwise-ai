@@ -19,10 +19,12 @@ production system should use exact decimals or integer paise.
 
 ## Member 2
 
-**loans**: `id`, `user_id`, `name`, `purpose`, `principal`,
-`annual_interest_rate`, `tenure_months`, `emi_amount`, `start_date`,
-`end_date`, `outstanding_balance`, `status` (`active` | `closed` | `defaulted`),
-`created_at`
+**loans**: `id`, `user_id` (foreign key to `users.id` once Member 1's table
+exists), `name`, `purpose`, `principal`, `annual_interest_rate`,
+`tenure_months`, `emi_amount`, `start_date`, `end_date`,
+`outstanding_balance` (nullable: unknown; 0 for closed loans),
+`status` (`active` | `closed` | `defaulted`), `emi_is_calculated`,
+`end_date_is_calculated`, `created_at`
 
 **repayments**: `id`, `loan_id` (cascade delete), `installment_number`,
 `due_date`, `paid_date` (nullable), `amount_due`, `amount_paid`,
