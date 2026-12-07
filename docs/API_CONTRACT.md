@@ -88,7 +88,7 @@ Values that cannot be calculated are `null`, with the reason listed in
   "delayed_installments": 2,
   "on_time_percentage": 83.33,
   "total_overdue_amount": 0,
-  "total_outstanding_balance": 0
+  "total_outstanding_balance": 0,
   "loans_with_unknown_balance": 0
 }
 ```
