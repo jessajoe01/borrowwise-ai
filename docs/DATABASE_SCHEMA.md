@@ -26,10 +26,10 @@ exists), `name`, `purpose`, `principal`, `annual_interest_rate`,
 `status` (`active` | `closed` | `defaulted`), `emi_is_calculated`,
 `end_date_is_calculated`, `created_at`
 
-**repayments**: `id`, `loan_id` (cascade delete), `installment_number`,
-`due_date`, `paid_date` (nullable), `amount_due`, `amount_paid`,
-`status` (`paid_on_time` | `paid_late` | `partial` | `missed` | `pending`),
-`days_delayed`
+**repayments**: `id`, `loan_id` (cascade delete), `installment_number`
+(unique per loan), `due_date`, `paid_date` (nullable), `amount_due`,
+`amount_paid`, `created_at`. Status and days of delay are **calculated when
+read**, not stored, because they change as time passes.
 
 **scenarios**: `id`, `user_id`, `name`, `principal`, `annual_interest_rate`,
 `tenure_months`, `processing_fee`, `monthly_emi`, `total_repayment`,

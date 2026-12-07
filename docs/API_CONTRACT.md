@@ -88,12 +88,12 @@ Values that cannot be calculated are `null`, with the reason listed in
   "delayed_installments": 2,
   "on_time_percentage": 83.33,
   "total_overdue_amount": 0,
-  "total_outstanding_balance": 0
+  "total_outstanding_balance": 0,
+  "loans_with_unknown_balance": 0
 }
 ```
 
-`history_status: "none_recorded"` means the user has no recorded history.
-This is unknown, not good and not bad.
+`history_status: "none_recorded"` means no installments have been judged yet. This is unknown, not good and not bad. A user with loans but no repayment records is also none_recorded.
 
 ## Python functions shared between modules
 
@@ -139,6 +139,9 @@ Until the real functions exist, build against mock data that uses these shapes.
 | GET | `/api/loans/{id}/repayments` | List repayments |
 | POST | `/api/loans/simulate` | Calculate a proposed loan |
 | POST | `/api/loans/compare` | Compare loan scenarios |
+| GET | `/api/loans/repayment-summary` | Borrowing history summary |
+| PUT | `/api/loans/{id}/repayments/{repayment_id}` | Update an installment |
+| DELETE | `/api/loans/{id}/repayments/{repayment_id}` | Delete an installment |
 
 ### Member 3: AI assessment and audit
 
