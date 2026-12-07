@@ -84,7 +84,7 @@ export default function LoanForm({ loan, onSubmit, onCancel }) {
             label="Still owed"
             prefix="₹"
             optional
-            hint="Leave blank if you don't know. Closed loans are saved as ₹0."
+            hint="Leave blank and we'll estimate it once you record paid installments."
             {...field('outstanding')}
           />
 
