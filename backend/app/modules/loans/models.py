@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 
-from sqlalchemy import DateTime, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
 
@@ -43,3 +43,36 @@ class Loan(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utc_now
     )
+
+    # Deleting a loan deletes its installment records as well
+    repayments: Mapped[list["Repayment"]] = relationship(
+        back_populates="loan", cascade="all, delete-orphan"
+    )
+
+
+class Repayment(Base):
+    """One installment of a loan. Only facts are stored.
+
+    Status and days of delay are calculated when read (see repayment_logic.py),
+    because they change as time passes.
+    """
+
+    __tablename__ = "repayments"
+    __table_args__ = (
+        UniqueConstraint("loan_id", "installment_number", name="uq_repayment_installment"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loan_id: Mapped[int] = mapped_column(
+        ForeignKey("loans.id", ondelete="CASCADE"), index=True
+    )
+    installment_number: Mapped[int]
+    due_date: Mapped[date]
+    paid_date: Mapped[date | None]
+    amount_due: Mapped[float]
+    amount_paid: Mapped[float] = mapped_column(default=0.0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utc_now
+    )
+
+    loan: Mapped["Loan"] = relationship(back_populates="repayments")

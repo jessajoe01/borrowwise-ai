@@ -59,16 +59,22 @@ class AffordabilityImpact(BaseModel):
 
 
 class RepaymentSummary(BaseModel):
-    # "none_recorded" means unknown. It is NOT good or bad behaviour.
+    # "none_recorded" means there are no judged installments yet. That is
+    # UNKNOWN, not good and not bad behaviour.
     history_status: Literal["none_recorded", "available"]
     total_loans: int = 0
     active_loans: int = 0
     closed_loans: int = 0
     defaulted_loans: int = 0
+    # Every installment row recorded, including ones not yet due
     total_installments_recorded: int = 0
     on_time_installments: int = 0
+    # Paid late + partly paid + missed (installments not yet due are excluded)
     delayed_installments: int = 0
-    # None when there are no installments to measure
+    # None when there are no judged installments to measure
     on_time_percentage: float | None = None
     total_overdue_amount: float = 0
+    # Active and defaulted loans only; loans with an unknown balance are
+    # excluded from the total and counted in loans_with_unknown_balance.
     total_outstanding_balance: float = 0
+    loans_with_unknown_balance: int = 0
