@@ -6,7 +6,8 @@ async function readErrorMessage(response) {
     const body = await response.json()
     if (typeof body.detail === 'string') return body.detail
     if (Array.isArray(body.detail) && body.detail[0]?.msg) {
-      return body.detail[0].msg
+      // FastAPI prefixes custom validation messages with "Value error, "
+      return body.detail[0].msg.replace(/^Value error, /, '')
     }
   } catch {
     // The response had no readable JSON body. Fall through.
@@ -26,6 +27,9 @@ export async function apiRequest(path, options = {}) {
   if (!response.ok) {
     throw new Error(await readErrorMessage(response))
   }
+
+  // DELETE answers with "204 No Content": there is no body to read
+  if (response.status === 204) return null
 
   return response.json()
 }
