@@ -237,3 +237,16 @@ def compute_dashboard_metrics(db: Session, user_id: int) -> DashboardResponse:
         expense_breakdown_total=expense_breakdown_total,
         warnings=warnings,
     )
+
+
+def get_profile_snapshot(db: Session, user_id: int):
+    from app.shared.schemas.contracts import ProfileSnapshot
+
+    profile = get_latest_profile(db, user_id)
+    return ProfileSnapshot(
+        monthly_income=profile.monthly_income,
+        monthly_expenses=profile.monthly_expenses,
+        monthly_existing_emi=profile.monthly_existing_emi,
+        total_savings=profile.total_savings,
+        essential_monthly_expenses=profile.essential_monthly_expenses,
+    )

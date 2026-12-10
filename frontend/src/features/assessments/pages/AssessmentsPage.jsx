@@ -4,7 +4,10 @@ import {
   FileSearch, History, LoaderCircle, Play, RefreshCw,
 } from 'lucide-react'
 
-const API = 'http://127.0.0.1:8000/api'
+import { authService } from '../../profile/services/authService'
+
+const API = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL ||
+  'http://localhost:8000/api'
 
 const money = (value) =>
   value == null
@@ -19,11 +22,13 @@ const dateTime = (value) =>
   value ? new Date(value).toLocaleString() : 'Pending'
 
 async function api(path, options = {}) {
+  const token = authService.getToken()
   const response = await fetch(`${API}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       ...options.headers,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   })
 

@@ -22,6 +22,11 @@ from app.modules.profile.schemas import (
 router = APIRouter(tags=["Profile & Authentication"])
 
 
+
+@router.get("/profile/ping")
+def ping():
+    return {"module": "profile", "status": "ready"}
+
 # --- Authentication Endpoints ---
 @router.post("/auth/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: UserRegisterRequest, db: Session = Depends(get_db)):
