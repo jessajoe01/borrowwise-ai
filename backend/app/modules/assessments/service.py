@@ -149,7 +149,10 @@ def create_assessment(
             )
             db.commit()
 
-        # Keep internal exception details out of the API response.
+        if isinstance(exc, HTTPException):
+            raise
+
+        # Keep unexpected internal exception details out of the API response.
         raise HTTPException(
             status_code=503,
             detail=(
